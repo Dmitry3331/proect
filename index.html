@@ -41,6 +41,11 @@
       padding: 0;
     }
 
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+
     html {
       background-color: var(--bg-obsidian);
       color: var(--text-primary);
@@ -48,13 +53,11 @@
       font-size: 16px;
       line-height: 1.6;
       scroll-behavior: smooth;
-      overflow-x: hidden;
     }
 
     body {
       background-color: var(--bg-obsidian);
       color: var(--text-primary);
-      overflow-x: hidden;
       min-height: 100vh;
       position: relative;
       -webkit-font-smoothing: antialiased;
@@ -1483,6 +1486,15 @@
     /* =========================================================
        CALCULATOR SECTION
        ========================================================= */
+    .calc-grid,
+    .calc-panel,
+    .calc-types,
+    .calc-addons,
+    .calc-summary {
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+
     .calc-grid {
       display: grid;
       grid-template-columns: 1.35fr 0.85fr;
@@ -1492,6 +1504,7 @@
 
     .calc-panel {
       padding: 32px;
+      min-width: 0;
     }
 
     .calc-heading {
@@ -1517,6 +1530,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     .calc-types {
@@ -1529,6 +1543,10 @@
     .calc-radio-label {
       position: relative;
       cursor: pointer;
+      display: block;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
     }
 
     .calc-radio-label input {
@@ -1545,7 +1563,9 @@
       transition: all 0.2s ease;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
+      max-width: 100%;
+      box-sizing: border-box;
     }
 
     .calc-radio-label:hover .calc-radio-card {
@@ -1563,19 +1583,29 @@
       font-weight: 700;
       font-size: 0.98rem;
       color: #FAFAFA;
+      min-width: 0;
     }
 
     .calc-radio-meta {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
+      gap: 10px;
       font-size: 0.84rem;
       color: var(--text-secondary);
+      min-width: 0;
+    }
+
+    .calc-radio-meta > span:first-child {
+      min-width: 0;
+      flex: 1;
     }
 
     .calc-radio-price {
       color: #FBBF24;
       font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .calc-addons {
@@ -1588,7 +1618,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 10px;
       padding: 15px 18px;
       border-radius: var(--radius-md);
       background: #09090B;
@@ -1596,6 +1626,8 @@
       cursor: pointer;
       transition: all 0.2s ease;
       user-select: none;
+      max-width: 100%;
+      box-sizing: border-box;
     }
 
     .calc-check-row:hover {
@@ -1610,13 +1642,16 @@
     .calc-check-left {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
     }
 
     .calc-box {
       width: 22px;
       height: 22px;
       min-width: 22px;
+      flex-shrink: 0;
       border-radius: 6px;
       border: 1.5px solid rgba(255, 255, 255, 0.24);
       display: flex;
@@ -1640,6 +1675,9 @@
       font-size: 0.94rem;
       font-weight: 500;
       color: #F4F4F5;
+      min-width: 0;
+      flex: 1;
+      line-height: 1.38;
     }
 
     .calc-check-price {
@@ -1648,6 +1686,7 @@
       font-size: 0.92rem;
       color: #FBBF24;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .calc-summary {
@@ -1656,6 +1695,7 @@
       top: calc(var(--header-height) + 24px);
       border-color: rgba(245, 158, 11, 0.36);
       background: linear-gradient(165deg, #161410 0%, #111114 100%);
+      min-width: 0;
     }
 
     .summary-caption {
@@ -1689,6 +1729,7 @@
       padding: 7px 14px;
       border-radius: 8px;
       margin-bottom: 22px;
+      max-width: 100%;
     }
 
     .summary-list {
@@ -1704,16 +1745,22 @@
     .summary-line {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
+      align-items: center;
+      gap: 10px;
       font-size: 0.89rem;
       color: var(--text-secondary);
+    }
+
+    .summary-line > span {
+      min-width: 0;
+      flex: 1;
     }
 
     .summary-line strong {
       color: #FAFAFA;
       font-weight: 600;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .summary-footnote {
@@ -2212,6 +2259,10 @@
     }
 
     @media (max-width: 640px) {
+      .container {
+        padding: 0 16px;
+      }
+
       .header-actions .btn-gold {
         padding: 9px 14px;
         font-size: 0.82rem;
@@ -2247,11 +2298,113 @@
       }
 
       .calc-panel, .calc-summary, .contact-card, .modal-window {
-        padding: 22px 18px;
+        padding: 20px 16px;
       }
 
       section {
         padding: 64px 0;
+      }
+    }
+
+    /* Mobile Calculator Layout Fix (< 600px) */
+    @media (max-width: 600px) {
+      .calc-grid,
+      .calc-panel,
+      .calc-types,
+      .calc-radio-label,
+      .calc-radio-card,
+      .calc-addons,
+      .calc-check-row,
+      .calc-summary {
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+
+      .calc-radio-card {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 14px;
+      }
+
+      .calc-radio-title {
+        min-width: 0;
+        flex: 1;
+        font-size: 0.92rem;
+        line-height: 1.3;
+      }
+
+      .calc-radio-meta {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 2px;
+        flex-shrink: 0;
+      }
+
+      .calc-radio-meta > span:first-child {
+        font-size: 0.74rem;
+        white-space: nowrap;
+        flex: none;
+      }
+
+      .calc-radio-price {
+        white-space: nowrap;
+        flex-shrink: 0;
+        font-size: 14px;
+      }
+
+      .calc-check-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 13px 14px;
+      }
+
+      .calc-check-left {
+        min-width: 0;
+        flex: 1;
+        gap: 10px;
+      }
+
+      .calc-check-text {
+        min-width: 0;
+        flex: 1;
+        font-size: 0.87rem;
+        line-height: 1.35;
+        word-break: break-word;
+      }
+
+      .calc-check-price {
+        white-space: nowrap;
+        flex-shrink: 0;
+        font-size: 14px;
+      }
+
+      .summary-line {
+        gap: 10px;
+        font-size: 0.85rem;
+      }
+
+      .summary-line > span {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .summary-line strong {
+        white-space: nowrap;
+        flex-shrink: 0;
+        font-size: 14px;
+      }
+
+      #lockCalcOrderBtn {
+        white-space: normal;
+        line-height: 1.3;
+        padding: 14px 16px;
       }
     }
   </style>
@@ -2423,7 +2576,7 @@
                 </div>
                 <div class="lead-row">
                   <span class="lead-row-key">Расчет сметы</span>
-                  <span class="lead-row-val gold">14 000 ₽ · Срок 3 дня</span>
+                  <span class="lead-row-val gold">9 000 ₽ · Срок 2–3 дня</span>
                 </div>
               </div>
             </div>
@@ -2449,7 +2602,7 @@
                 <span class="service-term">Срок: 1–2 дня</span>
               </div>
               <h3 class="service-name">Сайт-визитка</h3>
-              <div class="service-price">от 5 000 ₽</div>
+              <div class="service-price">от 3 000 ₽</div>
               <ul class="service-list">
                 <li>
                   <span class="gold-check">
@@ -2477,7 +2630,7 @@
                 </li>
               </ul>
             </div>
-            <button type="button" class="btn btn-outline btn-full" data-open-modal="Сайт-визитка (от 5 000 ₽)">
+            <button type="button" class="btn btn-outline btn-full" data-open-modal="Сайт-визитка (от 3 000 ₽)">
               Заказать сайт-визитку
             </button>
           </article>
@@ -2490,7 +2643,7 @@
                 <span class="service-term">Срок: 2–3 дня</span>
               </div>
               <h3 class="service-name">Продающий лендинг под ключ</h3>
-              <div class="service-price">от 10 000 ₽</div>
+              <div class="service-price">от 6 500 ₽</div>
               <ul class="service-list">
                 <li>
                   <span class="gold-check">
@@ -2518,7 +2671,7 @@
                 </li>
               </ul>
             </div>
-            <button type="button" class="btn btn-gold btn-full" data-open-modal="Продающий лендинг под ключ (от 10 000 ₽)">
+            <button type="button" class="btn btn-gold btn-full" data-open-modal="Продающий лендинг под ключ (от 6 500 ₽)">
               Заказать лендинг под ключ
             </button>
           </article>
@@ -2530,7 +2683,7 @@
                 <span class="service-term">Срок: 4–6 дней</span>
               </div>
               <h3 class="service-name">Многостраничный сайт</h3>
-              <div class="service-price">от 18 000 ₽</div>
+              <div class="service-price">от 11 000 ₽</div>
               <ul class="service-list">
                 <li>
                   <span class="gold-check">
@@ -2558,7 +2711,7 @@
                 </li>
               </ul>
             </div>
-            <button type="button" class="btn btn-outline btn-full" data-open-modal="Многостраничный сайт (от 18 000 ₽)">
+            <button type="button" class="btn btn-outline btn-full" data-open-modal="Многостраничный сайт (от 11 000 ₽)">
               Заказать многостраничный сайт
             </button>
           </article>
@@ -2570,7 +2723,7 @@
                 <span class="service-term">Срок: 1–3 дня</span>
               </div>
               <h3 class="service-name">Telegram-бот для бизнеса</h3>
-              <div class="service-price">от 6 000 ₽</div>
+              <div class="service-price">от 4 000 ₽</div>
               <ul class="service-list">
                 <li>
                   <span class="gold-check">
@@ -2598,7 +2751,7 @@
                 </li>
               </ul>
             </div>
-            <button type="button" class="btn btn-outline btn-full" data-open-modal="Telegram-бот для бизнеса (от 6 000 ₽)">
+            <button type="button" class="btn btn-outline btn-full" data-open-modal="Telegram-бот для бизнеса (от 4 000 ₽)">
               Заказать Telegram-бота
             </button>
           </article>
@@ -2885,45 +3038,45 @@
 
             <div class="calc-types" id="calcProjectTypes">
               <label class="calc-radio-label">
-                <input type="radio" name="calcType" value="5000" data-name="Сайт-визитка" data-min="1" data-max="2" />
+                <input type="radio" name="calcType" value="3000" data-name="Сайт-визитка" data-min="1" data-max="2" />
                 <div class="calc-radio-card">
                   <span class="calc-radio-title">Сайт-визитка</span>
                   <div class="calc-radio-meta">
                     <span>1–2 дня</span>
-                    <span class="calc-radio-price">5 000 ₽</span>
+                    <span class="calc-radio-price">3 000 ₽</span>
                   </div>
                 </div>
               </label>
 
               <label class="calc-radio-label">
-                <input type="radio" name="calcType" value="10000" data-name="Продающий лендинг" data-min="2" data-max="3" checked />
+                <input type="radio" name="calcType" value="6500" data-name="Продающий лендинг" data-min="2" data-max="3" checked />
                 <div class="calc-radio-card">
                   <span class="calc-radio-title">Продающий лендинг</span>
                   <div class="calc-radio-meta">
                     <span>2–3 дня</span>
-                    <span class="calc-radio-price">10 000 ₽</span>
+                    <span class="calc-radio-price">6 500 ₽</span>
                   </div>
                 </div>
               </label>
 
               <label class="calc-radio-label">
-                <input type="radio" name="calcType" value="18000" data-name="Многостраничный сайт" data-min="4" data-max="6" />
+                <input type="radio" name="calcType" value="11000" data-name="Многостраничный сайт" data-min="4" data-max="6" />
                 <div class="calc-radio-card">
                   <span class="calc-radio-title">Многостраничный сайт</span>
                   <div class="calc-radio-meta">
                     <span>4–6 дней</span>
-                    <span class="calc-radio-price">18 000 ₽</span>
+                    <span class="calc-radio-price">11 000 ₽</span>
                   </div>
                 </div>
               </label>
 
               <label class="calc-radio-label">
-                <input type="radio" name="calcType" value="6000" data-name="Telegram-бот" data-min="1" data-max="3" />
+                <input type="radio" name="calcType" value="4000" data-name="Telegram-бот" data-min="1" data-max="3" />
                 <div class="calc-radio-card">
                   <span class="calc-radio-title">Telegram-бот</span>
                   <div class="calc-radio-meta">
                     <span>1–3 дня</span>
-                    <span class="calc-radio-price">6 000 ₽</span>
+                    <span class="calc-radio-price">4 000 ₽</span>
                   </div>
                 </div>
               </label>
@@ -2936,54 +3089,54 @@
 
             <div class="calc-addons" id="calcAddonsList">
               <label class="calc-check-row active">
-                <input type="checkbox" value="2500" data-title="Интерактивный калькулятор / квиз" data-days="1" checked />
+                <input type="checkbox" value="1500" data-title="Интерактивный калькулятор / квиз" data-days="1" checked />
                 <div class="calc-check-left">
                   <span class="calc-box">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                   </span>
                   <span class="calc-check-text">Интерактивный калькулятор / квиз</span>
                 </div>
-                <span class="calc-check-price">+2 500 ₽</span>
+                <span class="calc-check-price">+1 500 ₽</span>
               </label>
 
               <label class="calc-check-row active">
-                <input type="checkbox" value="1500" data-title="Интеграция заявок в Telegram и почту" data-days="0" checked />
+                <input type="checkbox" value="1000" data-title="Интеграция заявок в Telegram и почту" data-days="0" checked />
                 <div class="calc-check-left">
                   <span class="calc-box">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                   </span>
                   <span class="calc-check-text">Интеграция заявок в Telegram и почту</span>
                 </div>
-                <span class="calc-check-price">+1 500 ₽</span>
+                <span class="calc-check-price">+1 000 ₽</span>
               </label>
 
               <label class="calc-check-row">
-                <input type="checkbox" value="2000" data-title="Продающие тексты под ключ" data-days="1" />
+                <input type="checkbox" value="1500" data-title="Продающие тексты под ключ" data-days="1" />
                 <div class="calc-check-left">
                   <span class="calc-box">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                   </span>
                   <span class="calc-check-text">Продающие тексты под ключ</span>
                 </div>
-                <span class="calc-check-price">+2 000 ₽</span>
+                <span class="calc-check-price">+1 500 ₽</span>
               </label>
 
               <label class="calc-check-row">
-                <input type="checkbox" value="1500" data-title="Размещение на хостинге и настройка домена" data-days="0" />
+                <input type="checkbox" value="1000" data-title="Размещение на хостинге и настройка домена" data-days="0" />
                 <div class="calc-check-left">
                   <span class="calc-box">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                   </span>
                   <span class="calc-check-text">Размещение на хостинге и настройка домена</span>
                 </div>
-                <span class="calc-check-price">+1 500 ₽</span>
+                <span class="calc-check-price">+1 000 ₽</span>
               </label>
             </div>
           </div>
 
           <aside class="obsidian-card calc-summary">
             <div class="summary-caption">Итоговая стоимость</div>
-            <div class="summary-amount" id="calcTotalDisplay">14 000 ₽</div>
+            <div class="summary-amount" id="calcTotalDisplay">9 000 ₽</div>
             <div class="summary-term" id="calcDaysDisplay">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="10"></circle>
@@ -3495,7 +3648,7 @@
           format: 'Продающий лендинг с калькулятором по классу авто и формой записи',
           h1: 'Премиальный уход и сервис для вашего авто с гарантией по договору и точным расчетом стоимости за 30 секунд',
           modules: 'Калькулятор по классу авто + онлайн-запись + уведомления в Telegram',
-          estimate: '12 500 ₽ · 2–3 дня',
+          estimate: '7 500 ₽ · 2–3 дня',
           blocks: [
             'Первый экран с сильным оффером и подбором услуги под класс автомобиля',
             'Интерактивный калькулятор стоимости работ (седан / кроссовер / внедорожник)',
@@ -3510,7 +3663,7 @@
           format: 'Конверсионный лендинг с онлайн-сметой по площади и портфолио объектов',
           h1: 'Ремонт квартир и домов под ключ с фиксированной сметой в договоре и поэтапной оплатой без переплат',
           modules: 'Калькулятор сметы по м² + квиз на выезд замерщика + заявки в Telegram',
-          estimate: '14 000 ₽ · 2–4 дня',
+          estimate: '8 500 ₽ · 2–4 дня',
           blocks: [
             'Первый экран с фиксацией цены за м² и бесплатным выездом инженера-замерщика',
             'Интерактивный калькулятор сметы по площади, типу жилья и классу ремонта',
@@ -3525,7 +3678,7 @@
           format: 'Имиджевый продающий лендинг с каталогом процедур и быстрой записью',
           h1: 'Безупречный результат с первого визита: авторские процедуры от ведущих специалистов с онлайн-записью за 1 клик',
           modules: 'Каталог услуг + быстрая запись к специалисту + уведомления в Telegram',
-          estimate: '11 500 ₽ · 2–3 дня',
+          estimate: '6 500 ₽ · 2–3 дня',
           blocks: [
             'Эстетичный первый экран с акцентом на сервис, безопасность и бонус на первый визит',
             'Интерактивный каталог процедур с фильтрацией по направлениям и прозрачными ценами',
@@ -3540,7 +3693,7 @@
           format: 'Сайт-витрина / Каталог с быстрым заказом и отправкой в Telegram-бот',
           h1: 'Свежий ассортимент с быстрой доставкой от 45 минут — оформите заказ онлайн в два клика без звонков',
           modules: 'Витрина товаров + быстрый заказ в 1 клик + Telegram-бот приема заказов',
-          estimate: '16 000 ₽ · 3–5 дней',
+          estimate: '9 500 ₽ · 3–5 дней',
           blocks: [
             'Яркий первый экран с хитами продаж, условиями доставки и акцией на первый заказ',
             'Удобный каталог позиций с категориями, фото, весом и актуальной ценой',
@@ -3569,7 +3722,7 @@
             format: 'Продающий лендинг под ключ с квиз-калькулятором и захватом заявок',
             h1: 'Решаем задачи в сфере «' + clean + '» под ключ — точный расчет стоимости и запуск с гарантией результата',
             modules: 'Квиз-калькулятор стоимости + продающие тексты + заявки в Telegram',
-            estimate: '12 500 ₽ · 2–3 дня',
+            estimate: '7 000 ₽ · 2–3 дня',
             blocks: [
               'Первый экран с сильным УТП, ключевыми цифрами бизнеса и кнопкой расчета',
               'Квиз-калькулятор из 3–4 вопросов для квалификации клиента и расчета цены',
