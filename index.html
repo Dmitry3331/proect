@@ -4598,5 +4598,273 @@
       attachLeadFormHandler('bottomLeadForm', 'Форма в блоке контактов');
     })();
   </script>
+
+  <!-- Надёжный автономный обработчик для блока «AI-Архитектор проекта» (вставить перед </body>) -->
+  <script>
+    (function () {
+      'use strict';
+
+      function initReliableAiArchitect() {
+        const inputEl = document.getElementById('aiNicheInput');
+        const generateBtn = document.getElementById('aiGenerateBtn');
+        const presetBtns = document.querySelectorAll('[data-ai-preset]');
+        const loaderBox = document.getElementById('aiLoaderBox');
+        const statusText = document.getElementById('aiStatusText');
+        const progressFill = document.getElementById('aiProgressFill');
+        const resultBox = document.getElementById('aiResultBox');
+
+        const detectedNicheEl = document.getElementById('aiDetectedNiche');
+        const resultH1El = document.getElementById('aiResultH1');
+        const resultFormatEl = document.getElementById('aiResultFormat');
+        const resultModulesEl = document.getElementById('aiResultModules');
+        const resultBudgetEl = document.getElementById('aiResultBudget');
+        const resultBlocksEl = document.getElementById('aiResultBlocks');
+        const sendPlanBtn = document.getElementById('sendAiPlanBtn');
+
+        const orderModal = document.getElementById('orderModal');
+        const modalTitleEl = document.getElementById('orderModalTitle');
+        const modalDetailsInput = document.getElementById('modalDetails');
+
+        if (!inputEl || !generateBtn || !loaderBox || !resultBox) return;
+
+        let activeAiPlanText = '';
+        let aiTimer = null;
+
+        const NICHE_TEMPLATES = [
+          {
+            keywords: ['авто', 'детейлинг', 'сто', 'сервис', 'полиров', 'керамик', 'мойка', 'шиномонтаж', 'кузов'],
+            format: 'Продающий лендинг с калькулятором по классу авто и формой записи',
+            h1: 'Премиальный уход и сервис для вашего авто с гарантией по договору и точным расчетом за 30 секунд',
+            modules: 'Калькулятор по классу авто + онлайн-запись + уведомления в Telegram',
+            budget: '12 500 ₽ · 2–3 дня',
+            blocks: [
+              'Первый экран с оффером и мгновенным подбором услуги по классу автомобиля',
+              'Интерактивный калькулятор стоимости работ (седан / кроссовер / внедорожник)',
+              'Галерея «До / После» с крупными фото выполненных работ и сроками',
+              'Прайс-сетка на популярные комплексы услуг без скрытых доплат',
+              'Блок гарантий, сертификатов мастеров и используемых материалов',
+              'Форма быстрой записи на удобное время с отправкой заявки в Telegram'
+            ]
+          },
+          {
+            keywords: ['ремонт', 'квартир', 'строител', 'отделк', 'дом', 'коттедж', 'интерьер', 'мебел', 'окна', 'кухн'],
+            format: 'Конверсионный лендинг с онлайн-сметой по площади и портфолио объектов',
+            h1: 'Ремонт квартир и домов под ключ с фиксированной сметой в договоре и поэтапной оплатой без переплат',
+            modules: 'Калькулятор сметы по м² + квиз-опросник + интеграция в Telegram',
+            budget: '14 000 ₽ · 2–4 дня',
+            blocks: [
+              'Первый экран с фиксацией цены за м² и бесплатным выездом замерщика',
+              'Интерактивный калькулятор сметы по площади, типу жилья и классу ремонта',
+              'Портфолио сданных объектов с реальными бюджетами, сроками и фотоотчетами',
+              'Прозрачная схема работы из 4 этапов с фото- и видеоконтролем в Telegram',
+              'Сравнение тарифов (Косметический / Капитальный / Дизайнерский)',
+              'Квиз-форма на расчет точной сметы + чек-лист приемки квартиры'
+            ]
+          },
+          {
+            keywords: ['салон', 'красот', 'клиник', 'стоматолог', 'косметолог', 'маникюр', 'барбер', 'массаж', 'медицин', 'спа', 'spa'],
+            format: 'Имиджевый продающий лендинг с прайс-каталогом и быстрой записью к мастеру',
+            h1: 'Безупречный результат с первого визита: авторские процедуры от топ-специалистов с онлайн-записью в 1 клик',
+            modules: 'Каталог процедур + онлайн-запись + автоуведомления в Telegram',
+            budget: '11 500 ₽ · 2–3 дня',
+            blocks: [
+              'Эстетичный первый экран с акцентом на сервис, безопасность и первый визит',
+              'Интерактивный каталог услуг с фильтрацией по направлениям и ценами',
+              'Портфолио работ специалистов с реальными результатами клиентов',
+              'Карточки мастеров / врачей с опытом, квалификацией и отзывами',
+              'Блок акций на первое посещение и подарочных сертификатов',
+              'Быстрая запись на процедуру с моментальным уведомлением администратора'
+            ]
+          },
+          {
+            keywords: ['доставк', 'ед', 'магазин', 'товар', 'каталог', 'суши', 'пицц', 'кафе', 'ресторан', 'одежд', 'маркет', 'цвет'],
+            format: 'Сайт-каталог / Витрина с быстрым заказом и отправкой в Telegram-бот',
+            h1: 'Свежий ассортимент с быстрой доставкой от 45 минут — оформите заказ онлайн в два клика без звонков',
+            modules: 'Витрина товаров + быстрый заказ + Telegram-бот приема заказов',
+            budget: '16 000 ₽ · 3–5 дней',
+            blocks: [
+              'Яркий первый экран с хитами продаж, условиями доставки и спецпредложением',
+              'Удобный каталог позиций с категориями, фото, весом/характеристиками и ценой',
+              'Корзина / быстрый заказ в 1 клик с выбором адреса и времени доставки',
+              'Блок комбо-наборов или выгодных условий для увеличения среднего чека',
+              'Реальные отзывы покупателей и карта зоны бесплатной доставки',
+              'Мгновенная передача состава заказа менеджеру или курьеру в Telegram'
+            ]
+          }
+        ];
+
+        function getPlanForNiche(nicheText) {
+          const normalized = nicheText.toLowerCase();
+          for (let i = 0; i < NICHE_TEMPLATES.length; i++) {
+            const tpl = NICHE_TEMPLATES[i];
+            if (tpl.keywords.some((kw) => normalized.includes(kw))) {
+              return tpl;
+            }
+          }
+
+          return {
+            format: 'Продающий лендинг под ключ с квиз-калькулятором и захватом заявок',
+            h1: `Решаем задачи в сфере «${nicheText}» под ключ — точный расчет стоимости и запуск с гарантией результата`,
+            modules: 'Квиз-калькулятор цены + продающие тексты + заявки в Telegram',
+            budget: '12 500 ₽ · 2–3 дня',
+            blocks: [
+              'Первый экран с сильным УТП, ключевыми цифрами бизнеса и кнопкой расчета',
+              'Квиз-калькулятор из 3–4 вопросов для квалификации клиента и расчета цены',
+              'Детальный разбор услуг / тарифов с понятными выгодами для заказчика',
+              'Блок кейсов, примеров выполненных проектов и измеримых результатов',
+              'Ответы на частые возражения, гарантии сроков и прозрачные этапы работы',
+              'Форма заявки с мгновенной отправкой контактов и ответов квиза в Telegram'
+            ]
+          };
+        }
+
+        function escapeStr(str) {
+          return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+        }
+
+        function startAiGeneration(forcedNiche) {
+          if (aiTimer) {
+            clearTimeout(aiTimer);
+            aiTimer = null;
+          }
+
+          let niche = typeof forcedNiche === 'string' ? forcedNiche.trim() : inputEl.value.trim();
+          if (!niche) {
+            niche = 'Универсальный бизнес';
+            inputEl.value = niche;
+          }
+
+          presetBtns.forEach((btn) => {
+            btn.classList.toggle('active', (btn.getAttribute('data-ai-preset') || '').trim() === niche);
+          });
+
+          generateBtn.disabled = true;
+          resultBox.classList.remove('active');
+          resultBox.style.display = 'none';
+
+          loaderBox.classList.add('active');
+          loaderBox.style.display = 'flex';
+          if (statusText) statusText.textContent = 'Анализ ниши...';
+          if (progressFill) {
+            progressFill.style.width = '15%';
+            requestAnimationFrame(() => {
+              progressFill.style.width = '100%';
+            });
+          }
+
+          aiTimer = setTimeout(() => {
+            const plan = getPlanForNiche(niche);
+
+            if (detectedNicheEl) detectedNicheEl.textContent = niche;
+            if (resultH1El) resultH1El.textContent = plan.h1;
+            if (resultFormatEl) resultFormatEl.textContent = plan.format;
+            if (resultModulesEl) resultModulesEl.textContent = plan.modules;
+            if (resultBudgetEl) resultBudgetEl.textContent = plan.budget;
+
+            if (resultBlocksEl) {
+              resultBlocksEl.innerHTML = plan.blocks
+                .map(
+                  (item, idx) => `
+                    <li>
+                      <span class="ai-block-num">0${idx + 1}</span>
+                      <span>${escapeStr(item)}</span>
+                    </li>
+                  `
+                )
+                .join('');
+            }
+
+            activeAiPlanText =
+              `AI-ПЛАН ПРОЕКТА (DMITRY.DEV):\n` +
+              `Ниша: ${niche}\n` +
+              `Заголовок H1: «${plan.h1}»\n` +
+              `Формат проекта: ${plan.format}\n` +
+              `Модули: ${plan.modules}\n` +
+              `Бюджет и срок: ${plan.budget}\n\n` +
+              `Рекомендуемые 6 блоков:\n` +
+              plan.blocks.map((b, i) => `${i + 1}. ${b}`).join('\n');
+
+            loaderBox.classList.remove('active');
+            loaderBox.style.display = 'none';
+            if (progressFill) progressFill.style.width = '0%';
+
+            resultBox.classList.add('active');
+            resultBox.style.display = 'block';
+            resultBox.style.opacity = '0';
+            resultBox.style.transform = 'translateY(14px)';
+            resultBox.style.transition = 'opacity 0.45s ease, transform 0.45s ease';
+
+            requestAnimationFrame(() => {
+              resultBox.style.opacity = '1';
+              resultBox.style.transform = 'translateY(0)';
+            });
+
+            generateBtn.disabled = false;
+            aiTimer = null;
+          }, 1000);
+        }
+
+        // Перепривязываем события чисто через клонирование, чтобы исключить конфликты обработчиков
+        const cleanGenerateBtn = generateBtn.cloneNode(true);
+        generateBtn.parentNode.replaceChild(cleanGenerateBtn, generateBtn);
+        cleanGenerateBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          startAiGeneration();
+        });
+
+        inputEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            startAiGeneration();
+          }
+        });
+
+        presetBtns.forEach((btn) => {
+          const cleanBtn = btn.cloneNode(true);
+          btn.parentNode.replaceChild(cleanBtn, btn);
+          cleanBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const presetText = (cleanBtn.getAttribute('data-ai-preset') || cleanBtn.textContent).trim();
+            inputEl.value = presetText;
+            startAiGeneration(presetText);
+          });
+        });
+
+        if (sendPlanBtn && orderModal && modalDetailsInput) {
+          const cleanSendBtn = sendPlanBtn.cloneNode(true);
+          sendPlanBtn.parentNode.replaceChild(cleanSendBtn, sendPlanBtn);
+
+          cleanSendBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (modalTitleEl) {
+              modalTitleEl.textContent = 'Отправить AI-план в работу';
+            }
+            modalDetailsInput.value = activeAiPlanText;
+
+            orderModal.classList.add('active');
+            orderModal.style.display = 'flex';
+            orderModal.style.opacity = '1';
+            document.body.style.overflow = 'hidden';
+
+            const win = orderModal.querySelector('.modal-window');
+            if (win) {
+              win.style.opacity = '1';
+              win.style.transform = 'scale(1) translateY(0)';
+            }
+          });
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initReliableAiArchitect);
+      } else {
+        initReliableAiArchitect();
+      }
+    })();
+  </script>
 </body>
 </html>
